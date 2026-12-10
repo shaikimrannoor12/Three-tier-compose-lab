@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Three-Tier Notes App</title>
+</head>
+<body>
+  <h1>Three-Tier Notes App</h1>
+  <p>Frontend is running.</p>
+
+  <h2>Database connection</h2>
+  <p id="db-status">Checking...</p>
+
+  <script>
+    fetch("/api/db-check")
+      .then(response => response.json())
+      .then(data => {
+        document.getElementById("db-status").textContent =
+          data.status === "connected"
+            ? `Connected to ${data.database} as ${data.user}`
+            : "Database is unavailable";
+      })
+      .catch(() => {
+        document.getElementById("db-status").textContent =
+          "Could not reach the API";
+      });
+  </script>
+</body>
+</html>
