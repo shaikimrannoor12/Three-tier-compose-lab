@@ -20,10 +20,9 @@ def db_check():
             user=os.getenv("POSTGRES_USER", "appuser"),
             password=os.environ["POSTGRES_PASSWORD"],
             connect_timeout=3,
-        ) as conn:
-            with conn.cursor() as cur:
-                cur.execute("SELECT current_database(), current_user")
-                database, user = cur.fetchone()
+        ) as conn, conn.cursor() as cur:
+            cur.execute("SELECT current_database(), current_user")
+            database, user = cur.fetchone()
 
         return jsonify({"status": "connected", "database": database, "user": user})
     except (psycopg.Error, KeyError):
