@@ -58,3 +58,39 @@ jobs:
 
           docker push imranski/three-tier-frontend:latest
           docker push imranski/three-tier-frontend:${GITHUB_SHA::7}
+
+  deploy-development:
+    name: Deploy to Development
+    needs: test
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    environment:
+      name: development
+
+    steps:
+      - name: Development deployment
+        run: echo "Deployment to Development successful"
+
+  deploy-staging:
+    name: Deploy to Staging
+    needs: deploy-development
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    environment:
+      name: staging
+
+    steps:
+      - name: Staging deployment
+        run: echo "Deployment to Staging successful"
+
+  deploy-production:
+    name: Deploy to Production
+    needs: deploy-staging
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    environment:
+      name: production
+
+    steps:
+      - name: Production deployment
+        run: echo "Deployment to Production successful"
