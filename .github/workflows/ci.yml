@@ -48,7 +48,13 @@ jobs:
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
           docker tag three-tier-api:ci imranski/three-tier-api:latest
-          docker tag three-tier-frontend:ci imranski/three-tier-frontend:latest
-          docker push imranski/three-tier-api:latest
-          docker push imranski/three-tier-frontend:latest
+          docker tag three-tier-api:ci imranski/three-tier-api:${GITHUB_SHA::7}
 
+          docker tag three-tier-frontend:ci imranski/three-tier-frontend:latest
+          docker tag three-tier-frontend:ci imranski/three-tier-frontend:${GITHUB_SHA::7}
+
+          docker push imranski/three-tier-api:latest
+          docker push imranski/three-tier-api:${GITHUB_SHA::7}
+
+          docker push imranski/three-tier-frontend:latest
+          docker push imranski/three-tier-frontend:${GITHUB_SHA::7}
