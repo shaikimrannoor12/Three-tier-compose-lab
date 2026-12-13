@@ -101,5 +101,25 @@ jobs:
           audience: ${{ vars.TS_AUDIENCE }}
           tags: tag:ci
 
-      - name: Production deployment
-        run: echo "Deployment to Production successful"
+      - name: Load deployment SSH key
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.DEPLOY_SSH_KEY }}
+
+      - name: Verify VM SSH host key
+        env:
+          DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+        run: |
+          mkdir -p ~/.ssh
+          ssh-keyscan -t ed25519 "$DEPLOY_HOST" > ~/.ssh/known_hosts
+          ssh-keygen -lf ~/.ssh/known_hosts | grep -F 'SHA256:cWkYkzibm7qH5pAHNej0jlJ3VmJxbCjlF1EDC9p+GQ4'
+
+      - name: Deploy to Ubuntu VM
+        env:
+          DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ vars.DEPLOY_USER }}
+        run: |
+          IMAGE_TAG="${GITHUB_SHA::7}"
+
+          ssh "$DEPLOY_USER@$DEPLOY_HOST" \
+            "cd ~/three-tier-compose-lab && git pull --ff-only origin main && IMAGE_TAG=$IMAGE_TAG docker compose pull && IMAGE_TAG=$IMAGE_TAG docker compose up -d --no-build"
